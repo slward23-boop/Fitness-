@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Training Plan</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#F5F0EA;--card:#fff;--border:#E0D8D0;--acc:#B5623D;--acc-bg:#FAEEE8;--grn:#1A4A1C;--grn-bg:#E0EED0;--blu:#0A2E4A;--blu-bg:#D8E8F4;--gld:#5A4010;--gld-bg:#F0E4C0;--t1:#111;--t2:#333;--t3:#555;--nav:64px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t1);font-size:15px;line-height:1.6;padding-bottom:calc(var(--nav) + 20px);min-height:100vh}
+.hdr{background:#111;color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:100}
+.hdr h1{font-size:19px;font-weight:700}
+.hdr p{font-size:12px;color:#aaa;margin-top:2px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:#fff;border-top:2px solid var(--border);display:flex;z-index:200}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;font-size:11px;font-weight:700;color:#999;padding:6px 2px;font-family:inherit}
+.nb.on{color:var(--acc)}
+.nb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pg{padding:16px;display:none}
+.pg.on{display:block}
+.card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:16px;margin-bottom:14px}
+.ct{font-size:17px;font-weight:700;margin-bottom:4px;color:var(--t1)}
+.cs{font-size:13px;color:var(--t3);margin-bottom:12px}
+.sh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--t3);margin:22px 0 10px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;text-transform:uppercase;white-space:nowrap}
+.tw{background:var(--acc-bg);color:var(--acc)}.tc{background:var(--blu-bg);color:var(--blu)}.tci{background:var(--gld-bg);color:var(--gld)}.tr{background:var(--grn-bg);color:var(--grn)}.tx{background:#eee;color:#444}
+.day-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.day-row:last-child{border-bottom:none}
+.dn{min-width:90px;font-weight:700;font-size:14px;color:var(--t1)}
+.dd{flex:1;font-size:13px;color:var(--t2)}
+ul.pl{list-style:none}
+ul.pl li{padding:8px 0 8px 18px;position:relative;font-size:14px;color:var(--t1);border-bottom:1px solid var(--border);font-weight:400}
+ul.pl li:last-child{border-bottom:none}
+ul.pl li::before{content:'—';position:absolute;left:0;color:#bbb}
+ul.pl li strong{font-weight:700}
+.tog{margin-bottom:8px}
+.tog-h{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:15px;font-weight:700;color:var(--t1);text-align:left;font-family:inherit}
+.tog-h.open{border-radius:12px 12px 0 0;border-bottom-color:transparent}
+.tog-b{display:none;background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:4px 16px 16px}
+.tog-b.open{display:block}
+.arr{font-size:11px;color:var(--t3);transition:transform .2s;flex-shrink:0;margin-left:8px;display:inline-block}
+.arr.open{transform:rotate(180deg)}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mc{background:var(--bg);border-radius:12px;border:1px solid var(--border);padding:14px;text-align:center}
+.mn{font-size:26px;font-weight:700;color:var(--t1)}
+.ml{font-size:12px;color:var(--t3);font-weight:500;margin-top:2px}
+.lf{display:flex;flex-direction:column;gap:14px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fl{font-size:14px;font-weight:700;color:var(--t1)}
+input,select,textarea{background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 14px;font-size:16px;color:var(--t1);width:100%;-webkit-appearance:none;appearance:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+textarea{min-height:90px;resize:vertical}
+.stars{display:flex;gap:6px}
+.star{background:none;border:none;font-size:32px;cursor:pointer;color:#ddd;padding:2px;line-height:1;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.star.on{color:#E8A000}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;width:100%;font-family:inherit}
+.btn:active{opacity:.85}
+.toast{position:fixed;bottom:calc(var(--nav) + 20px);left:50%;transform:translateX(-50%) translateY(16px);background:#111;color:#fff;padding:13px 26px;border-radius:100px;font-size:15px;font-weight:600;opacity:0;transition:all .25s;z-index:300;white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.entry{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:14px;margin-bottom:10px;position:relative}
+.edate{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.erow{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
+.erow:last-child{border-bottom:none}
+.elbl{color:var(--t3);font-weight:500}
+.eval{font-weight:700;text-align:right;max-width:55%;color:var(--t1)}
+.delbtn{position:absolute;top:12px;right:12px;background:#f0ece8;border:none;color:#888;font-size:16px;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:inherit}
+.pbg{background:var(--border);border-radius:6px;height:10px;overflow:hidden;margin:6px 0 12px}
+.pf{height:100%;border-radius:6px;background:var(--acc);transition:width .4s}
+.sr{display:flex;justify-content:space-between;font-size:14px;padding:9px 0;border-bottom:1px solid var(--border)}
+.sr:last-child{border-bottom:none}
+.sl{color:var(--t3);font-weight:500}
+.sv{font-weight:700;color:var(--t1)}
+.empty{text-align:center;padding:40px 20px;color:var(--t3)}
+.empty .em{font-size:44px;margin-bottom:12px}
+.empty p{font-size:15px;line-height:1.7}
+.ibox{background:var(--acc-bg);border-left:3px solid var(--acc);border-radius:0 10px 10px 0;padding:11px 13px;font-size:14px;color:var(--t1);margin-top:12px;line-height:1.55;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.pill{font-size:12px;padding:5px 12px;border-radius:20px;font-weight:600}
+.pa{background:var(--acc-bg);color:var(--acc)}.pg2{background:var(--grn-bg);color:var(--grn)}.pb{background:var(--blu-bg);color:var(--blu)}.pgo{background:var(--gld-bg);color:var(--gld)}
+canvas{display:block;width:100%}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>My Training Plan</h1>
+  <p id="hdr-date"></p>
+</div>
+
+<!-- LOG PAGE -->
+
+<div id="pg-log" class="pg on">
+  <div class="sh">Today's Check-in</div>
+  <div class="card">
+    <div class="ct">Daily Log</div>
+    <div class="cs">Weight, training, nutrition and how you feel.</div>
+    <div class="lf">
+      <div class="fg"><label class="fl">Date</label><input type="date" id="f-date"></div>
+      <div class="fg"><label class="fl">Morning Weight (kg)</label><input type="number" id="f-weight" placeholder="e.g. 65.2" step="0.1"></div>
+      <div class="fg"><label class="fl">Sleep Quality</label><div class="stars" id="sl-stars"><button class="star" onclick="setStar('sl',1)">★</button><button class="star" onclick="setStar('sl',2)">★</button><button class="star" onclick="setStar('sl',3)">★</button><button class="star" onclick="setStar('sl',4)">★</button><button class="star" onclick="setStar('sl',5)">★</button></div></div>
+      <div class="fg"><label class="fl">Today's Session</label>
+        <select id="f-session">
+          <option value="">— Select session —</option>
+          <option>Monday – Push Upper</option><option>Tuesday – Run / Peloton</option><option>Wednesday – Pull Lower</option><option>Thursday – Circuit / HIIT</option><option>Friday – Pull Upper + Quads</option><option>Saturday – Long Walk</option><option>Sunday – Rest / Pilates</option><option>Pilates</option><option>Rest Day</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Session Completed?</label>
+        <select id="f-done">
+          <option value="">— Select —</option>
+          <option>✅ Yes — full session</option><option>⚡ Modified — reduced</option><option>🔄 Swapped for something else</option><option>❌ Skipped</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Energy During Session</label><div class="stars" id="en-stars"><button class="star" onclick="setStar('en',1)">★</button><button class="star" onclick="setStar('en',2)">★</button><button class="star" onclick="setStar('en',3)">★</button><button class="star" onclick="setStar('en',4)">★</button><button class="star" onclick="setStar('en',5)">★</button></div></div>
+      <div class="fg"><label class="fl">Calories (kcal)</label><input type="number" id="f-cals" placeholder="e.g. 1780"></div>
+      <div class="fg"><label class="fl">Protein (g)</label><input type="number" id="f-protein" placeholder="e.g. 138"></div>
+      <div class="fg"><label class="fl">Water (litres)</label><input type="number" id="f-water" placeholder="e.g. 2.2" step="0.1"></div>
+      <div class="fg"><label class="fl">Hormonal Phase (optional)</label>
+        <select id="f-phase">
+          <option value="">— Not tracking today —</option>
+          <option>Oestrogen phase – feeling good</option><option>Progesterone – managing</option><option>Progesterone – retaining water</option><option>Post-progesterone – leaning out</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Notes</label><textarea id="f-notes" placeholder="e.g. Hip thrust 60kg × 10. Feeling strong."></textarea></div>
+      <button class="btn" onclick="saveLog()">Save Today's Log ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS PAGE -->
+
+<div id="pg-progress" class="pg">
+  <div class="sh">Weight Trend</div>
+  <div class="card">
+    <div class="ct">Weight Chart</div>
+    <div class="cs">7-day view — trend matters, not daily number</div>
+    <canvas id="wt-chart" height="160"></canvas>
+    <div id="wt-stats"></div>
+  </div>
+  <div class="sh">This Week</div>
+  <div class="card" id="wk-stats"></div>
+  <div class="sh">Recent Entries</div>
+  <div id="entries"></div>
+</div>
+
+<!-- TRAINING PAGE -->
+
+<div id="pg-training" class="pg">
+  <div class="sh">Weekly Structure</div>
+  <div class="card">
+    <div class="day-row"><div class="dn">Monday</div><div class="dd">Push Upper · Chest, Shoulders, Triceps</div><span class="tag tw">Weights</span></div>
+    <div class="day-row"><div class="dn">Tuesday</div><div class="dd">Steady-State Cardio · Run or Peloton</div><span class="tag tc">Cardio</span></div>
+    <div class="day-row"><div class="dn">Wednesday</div><div class="dd">Pull Lower · Glutes, Hamstrings, Back</div><span class="tag tw">Weights</span></div>
+    <div class="day-row"><div class="dn">Thursday</div><div class="dd">Circuit / HIIT · Full Body</div><span class="tag tci">Circuit</span></div>
+    <div class="day-row"><div class="dn">Friday</div><div class="dd">Pull Upper + Quads · Back, Biceps</div><span class="tag tw">Weights</span></div>
+    <div class="day-row"><div class="dn">Saturday</div><div class="dd">Long Walk · 60–90 min LISS</div><span class="tag tr">Recovery</span></div>
+    <div class="day-row"><div class="dn">Sunday</div><div class="dd">Full Rest or Pilates</div><span class="tag tx">Rest</span></div>
+  </div>
+
+  <div class="sh">Workout Detail</div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Monday — Push Upper <span class="arr">▼</span></button><div class="tog-b"><ul class="pl"><li><strong>Bench Press</strong> — 4 × 6–8</li><li><strong>Incline DB Press</strong> — 3 × 8–10</li><li><strong>Seated DB Shoulder Press</strong> — 3 × 8–12</li><li><strong>Lateral Raises</strong> — 3 × 12–15</li><li><strong>Cable Chest Fly</strong> — 3 × 12–15</li><li><strong>Tricep Pushdown (rope)</strong> — 3 × 12–15</li><li><strong>Overhead Tricep Extension</strong> — 2 × 15</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Wednesday — Pull Lower <span class="arr">▼</span></button><div class="tog-b"><ul class="pl"><li><strong>Romanian Deadlift</strong> — 4 × 6–8</li><li><strong>Hip Thrust</strong> — 4 × 8–12</li><li><strong>Seated Cable Row</strong> — 3 × 8–12</li><li><strong>Single-Leg Romanian DL</strong> — 3 × 10 each</li><li><strong>Lat Pulldown</strong> — 3 × 10–12</li><li><strong>Lying Hamstring Curl</strong> — 3 × 12–15</li><li><strong>Face Pulls</strong> — 3 × 15</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Thursday — Circuit / HIIT <span class="arr">▼</span></button><div class="tog-b"><ul class="pl"><li><strong>Format:</strong> 4 rounds, 40 sec on / 15 sec off</li><li>A: Goblet Squat</li><li>B: DB Renegade Row</li><li>C: Box Step-Ups or Jump Squats</li><li>D: Push-Up to T-Rotation</li><li>E: KB Swing or Deadlift</li><li>Rest 60–90 sec between rounds</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Friday — Pull Upper + Quads <span class="arr">▼</span></button><div class="tog-b"><ul class="pl"><li><strong>Barbell/DB Row</strong> — 4 × 6–8</li><li><strong>Pull-Up or Assisted</strong> — 3 × 6–10</li><li><strong>Goblet Squat or Leg Press</strong> — 3 × 10–12</li><li><strong>Incline DB Curl</strong> — 3 × 10–12</li><li><strong>Cable Row (wide grip)</strong> — 3 × 12</li><li><strong>Leg Extension</strong> — 3 × 15</li><li><strong>Hammer Curls</strong> — 2 × 15</li></ul></div></div>
+
+  <div class="sh">Stretching</div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Pre-Session Dynamic Warm-Up <span class="arr">▼</span></button><div class="tog-b"><div class="ibox" style="margin-bottom:10px">5 min before every weights session — essential before 7am.</div><ul class="pl"><li><strong>Hip Circles</strong> — 10 each direction</li><li><strong>Leg Swings</strong> — 10 front/back + side/side each leg</li><li><strong>Arm Circles</strong> — 10 forward + backward</li><li><strong>World's Greatest Stretch</strong> — 5 each side</li><li><strong>Bodyweight Squats</strong> — 10 slow, full depth</li><li><strong>Cat-Cow</strong> — 8 reps</li><li><strong>Band Pull-Aparts</strong> — 15 reps</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Post Upper Cool-Down (Mon/Fri) <span class="arr">▼</span></button><div class="tog-b"><ul class="pl"><li><strong>Cross-Body Shoulder Stretch</strong> — 45 sec each side</li><li><strong>Chest Stretch</strong> — 45 sec each side</li><li><strong>Overhead Tricep Stretch</strong> — 30 sec each side</li><li><strong>Lateral Neck Stretch</strong> — 30 sec each side</li><li><strong>Thread the Needle</strong> — 45 sec each side</li><li><strong>Child's Pose</strong> — 60 sec</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Post Lower Cool-Down (Wed) <span class="arr">▼</span></button><div class="tog-b"><ul class="pl"><li><strong>Quad Stretch</strong> — 45 sec each side</li><li><strong>Pigeon Pose / Figure-4</strong> — 60 sec each side</li><li><strong>Hamstring Stretch</strong> — 45 sec each side</li><li><strong>Hip Flexor Lunge</strong> — 45 sec each side</li><li><strong>Seated Butterfly</strong> — 45 sec</li><li><strong>Supine Twist</strong> — 45 sec each side</li><li><strong>Happy Baby</strong> — 60 sec</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Sunday Full Mobility (15–20 min) <span class="arr">▼</span></button><div class="tog-b"><ul class="pl"><li><strong>Foam Roll:</strong> quads, hamstrings, glutes, upper back — 60 sec each</li><li><strong>90/90 Hip Stretch</strong> — 60 sec each side</li><li><strong>Pigeon Pose</strong> — 90 sec each side</li><li><strong>Thoracic Extension</strong> over foam roller — 60 sec</li><li><strong>Wall Hip Flexor Stretch</strong> — 60 sec each side</li><li><strong>Seated Spinal Twist</strong> — 60 sec each side</li><li><strong>Legs Up the Wall</strong> — 3–5 min</li></ul></div></div>
+</div>
+
+<!-- NUTRITION PAGE -->
+
+<div id="pg-nutrition" class="pg">
+  <div class="sh">Daily Targets</div>
+  <div class="card">
+    <div class="ct" style="margin-bottom:12px">Training Day</div>
+    <div class="mg">
+      <div class="mc"><div class="mn">1,800</div><div class="ml">Calories</div></div>
+      <div class="mc"><div class="mn">135g</div><div class="ml">Protein</div></div>
+      <div class="mc"><div class="mn">160g</div><div class="ml">Carbs</div></div>
+      <div class="mc"><div class="mn">55g</div><div class="ml">Fat</div></div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:14px">
+      <div class="ct" style="margin-bottom:12px">Rest / Walk Day</div>
+      <div class="mg">
+        <div class="mc"><div class="mn">1,600</div><div class="ml">Calories</div></div>
+        <div class="mc"><div class="mn">130g</div><div class="ml">Protein</div></div>
+        <div class="mc"><div class="mn">120g</div><div class="ml">Carbs</div></div>
+        <div class="mc"><div class="mn">50g</div><div class="ml">Fat</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh">Meal Structure</div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Pre-Training · 5:30–6am <span class="arr">▼</span></button><div class="tog-b"><p style="font-size:13px;color:var(--t3);margin-bottom:8px;font-weight:500">~100–150 kcal if eaten</p><ul class="pl"><li>Small banana + black coffee</li><li>Rice cake + thin layer nut butter</li><li>Skip entirely if training fasted</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Breakfast · 7–8am <span class="arr">▼</span></button><div class="tog-b"><p style="font-size:13px;color:var(--t3);margin-bottom:8px;font-weight:500">~400–450 kcal · 35–40g protein</p><ul class="pl"><li>Greek yoghurt (0%) + berries + small granola</li><li>3-egg scramble + smoked salmon + rye bread</li><li>Protein shake + overnight oats</li><li>MyProtein ready meal if short on time</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Mid-Morning Snack · 10–11am <span class="arr">▼</span></button><div class="tog-b"><p style="font-size:13px;color:var(--t3);margin-bottom:8px;font-weight:500">~150–200 kcal · 15–20g protein</p><ul class="pl"><li>Bone broth (gut + joint support)</li><li>Cottage cheese + cucumber</li><li>Hard-boiled eggs + cherry tomatoes</li><li>Small handful mixed nuts</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Lunch · 12:30–1:30pm <span class="arr">▼</span></button><div class="tog-b"><p style="font-size:13px;color:var(--t3);margin-bottom:8px;font-weight:500">~450–500 kcal · 40–45g protein</p><ul class="pl"><li>Grilled chicken + large salad + quinoa</li><li>Tuna or salmon + brown rice + greens</li><li>MyProtein ready meal + salad top-up</li><li>Frittata + roasted veg</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Dinner · 6:30–8pm <span class="arr">▼</span></button><div class="tog-b"><p style="font-size:13px;color:var(--t3);margin-bottom:8px;font-weight:500">~500–550 kcal · 35–40g protein · flexible</p><ul class="pl"><li>Green Chef meal — build around protein</li><li>Protein + veg + moderate carbs</li><li>Restaurant: protein-first, enjoy it</li></ul><div class="ibox">Hit your protein target before dinner — then the evening meal is genuinely flexible.</div></div></div>
+
+  <div class="sh">Hormonal Phase Guidance</div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Oestrogen Phase — Lean Window <span class="arr">▼</span></button><div class="tog-b"><div class="pills"><span class="pill pgo">Push harder</span><span class="pill pa">Accurate data</span><span class="pill pg2">Higher energy</span></div><ul class="pl" style="margin-top:10px"><li>Naturally lower water retention</li><li>Best window for strength PRs</li><li>Daily weigh-ins reliable</li><li>Carb tolerance better</li><li>Ideal for photo check-ins</li></ul></div></div>
+  <div class="tog"><button class="tog-h" onclick="tog(this)">Progesterone Phase — Hold Steady <span class="arr">▼</span></button><div class="tog-b"><div class="pills"><span class="pill pb">Pause weigh-ins</span><span class="pill pb">Low sodium</span><span class="pill pb">More water</span></div><ul class="pl" style="margin-top:10px"><li>Temporary water retention — not fat gain</li><li>Honour carb cravings with quality sources</li><li>Magnesium supplement helps</li><li>Reduce intensity if fatigued</li><li>Scale weight unreliable — skip daily weigh-in</li></ul></div></div>
+</div>
+
+<!-- BOTTOM NAV -->
+
+<nav class="nav">
+  <button class="nb on" onclick="showPg('log',this)">
+    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Log
+  </button>
+  <button class="nb" onclick="showPg('progress',this)">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progress
+  </button>
+  <button class="nb" onclick="showPg('training',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Training
+  </button>
+  <button class="nb" onclick="showPg('nutrition',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Nutrition
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var STARS = {sl:0, en:0};
+var logs = [];
+var KEY = 'tp_logs_v3';
+
+// Init
+window.onload = function() {
+  var d = new Date();
+  document.getElementById('hdr-date').textContent = d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('f-date').value = d.toISOString().split('T')[0];
+  try { var s = localStorage.getItem(KEY); if(s) logs = JSON.parse(s); } catch(e){}
+};
+
+function showPg(name, btn) {
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on')});
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on')});
+  document.getElementById('pg-'+name).classList.add('on');
+  btn.classList.add('on');
+  if(name==='progress') renderProgress();
+  window.scrollTo(0,0);
+}
+
+function tog(btn) {
+  var body = btn.nextElementSibling;
+  var arr = btn.querySelector('.arr');
+  var open = !body.classList.contains('open');
+  body.classList.toggle('open', open);
+  btn.classList.toggle('open', open);
+  arr.classList.toggle('open', open);
+}
+
+function setStar(type, val) {
+  STARS[type] = val;
+  var btns = document.getElementById(type+'-stars').querySelectorAll('.star');
+  btns.forEach(function(b,i){ b.classList.toggle('on', i < val); });
+}
+
+function saveLog() {
+  var date = document.getElementById('f-date').value;
+  if(!date){ showToast('Please select a date'); return; }
+  var entry = {
+    id: Date.now(), date: date,
+    weight: parseFloat(document.getElementById('f-weight').value)||null,
+    sleep: STARS.sl||null,
+    session: document.getElementById('f-session').value,
+    done: document.getElementById('f-done').value,
+    energy: STARS.en||null,
+    cals: parseInt(document.getElementById('f-cals').value)||null,
+    protein: parseInt(document.getElementById('f-protein').value)||null,
+    water: parseFloat(document.getElementById('f-water').value)||null,
+    phase: document.getElementById('f-phase').value,
+    notes: document.getElementById('f-notes').value.trim()
+  };
+  logs = logs.filter(function(l){return l.date!==date;});
+  logs.push(entry);
+  logs.sort(function(a,b){return b.date.localeCompare(a.date);});
+  try { localStorage.setItem(KEY, JSON.stringify(logs)); } catch(e){}
+  showToast('✓ Logged!');
+  resetForm();
+}
+
+function resetForm() {
+  ['f-weight','f-cals','f-protein','f-water','f-notes'].forEach(function(id){ document.getElementById(id).value=''; });
+  ['f-session','f-done','f-phase'].forEach(function(id){ document.getElementById(id).value=''; });
+  STARS = {sl:0, en:0};
+  document.querySelectorAll('.star').forEach(function(b){b.classList.remove('on');});
+}
+
+function deleteEntry(id) {
+  logs = logs.filter(function(l){return l.id!==id;});
+  try { localStorage.setItem(KEY, JSON.stringify(logs)); } catch(e){}
+  renderProgress();
+  showToast('Entry deleted');
+}
+
+function renderProgress() {
+  drawChart();
+  renderWeekStats();
+  renderEntries();
+}
+
+function drawChart() {
+  var canvas = document.getElementById('wt-chart');
+  var ctx = canvas.getContext('2d');
+  var dpr = window.devicePixelRatio||1;
+  var W = canvas.parentElement.offsetWidth - 32;
+  var H = 160;
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+
+  var wLogs = logs.filter(function(l){return l.weight;}).slice(0,14).reverse();
+  if(wLogs.length < 2) {
+    ctx.fillStyle='#666'; ctx.font='600 13px -apple-system,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Log at least 2 weigh-ins to see your trend', W/2, H/2);
+    document.getElementById('wt-stats').innerHTML=''; return;
+  }
+  var weights = wLogs.map(function(l){return l.weight;});
+  var minW = Math.min.apply(null,weights)-0.5, maxW = Math.max.apply(null,weights)+0.5;
+  var pad={t:16,r:12,b:28,l:42}, cW=W-pad.l-pad.r, cH=H-pad.t-pad.b, n=weights.length;
+  var px=function(i){return pad.l+(i/(n-1))*cW;};
+  var py=function(v){return pad.t+cH-((v-minW)/(maxW-minW))*cH;};
+
+  ctx.strokeStyle='#e8e0d8'; ctx.lineWidth=1;
+  for(var i=0;i<=3;i++){
+    var yy=pad.t+(i/3)*cH;
+    ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();
+    var val=maxW-(i/3)*(maxW-minW);
+    ctx.fillStyle='#444';ctx.font='11px -apple-system,sans-serif';ctx.textAlign='right';
+    ctx.fillText(val.toFixed(1),pad.l-5,yy+4);
+  }
+  ctx.beginPath();ctx.moveTo(px(0),py(weights[0]));
+  weights.forEach(function(w,i){ctx.lineTo(px(i),py(w));});
+  ctx.lineTo(px(n-1),H-pad.b);ctx.lineTo(px(0),H-pad.b);ctx.closePath();
+  ctx.fillStyle='rgba(181,98,61,0.12)';ctx.fill();
+  ctx.beginPath();ctx.moveTo(px(0),py(weights[0]));
+  weights.forEach(function(w,i){ctx.lineTo(px(i),py(w));});
+  ctx.strokeStyle='#B5623D';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+  weights.forEach(function(w,i){
+    ctx.beginPath();ctx.arc(px(i),py(w),4.5,0,Math.PI*2);ctx.fillStyle='#B5623D';ctx.fill();
+    ctx.beginPath();ctx.arc(px(i),py(w),2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  });
+  var step=Math.max(1,Math.floor(n/5));
+  ctx.fillStyle='#444';ctx.font='11px -apple-system,sans-serif';ctx.textAlign='center';
+  wLogs.forEach(function(l,i){
+    if(i%step===0||i===n-1){
+      var d=new Date(l.date);
+      ctx.fillText(d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),px(i),H-4);
+    }
+  });
+  var latest=weights[n-1], diff=(latest-weights[0]).toFixed(1), avg7=(weights.slice(-7).reduce(function(a,b){return a+b;},0)/Math.min(7,n)).toFixed(1);
+  document.getElementById('wt-stats').innerHTML='<div class="sr"><span class="sl">Latest</span><span class="sv">'+latest+' kg</span></div><div class="sr"><span class="sl">7-day average</span><span class="sv">'+avg7+' kg</span></div><div class="sr"><span class="sl">Change (logged period)</span><span class="sv">'+(diff>0?'+':'')+diff+' kg</span></div>';
+}
+
+function renderWeekStats() {
+  var now=new Date(), dow=now.getDay()===0?6:now.getDay()-1;
+  var ws=new Date(now); ws.setDate(now.getDate()-dow); ws.setHours(0,0,0,0);
+  var wl=logs.filter(function(l){return new Date(l.date)>=ws;});
+  var sess=wl.filter(function(l){return l.done&&l.done.indexOf('✅')>=0;}).length;
+  var pl=wl.filter(function(l){return l.protein;}), avgP=pl.length?Math.round(pl.reduce(function(a,b){return a+b.protein;},0)/pl.length):null;
+  var cl=wl.filter(function(l){return l.cals;}), avgC=cl.length?Math.round(cl.reduce(function(a,b){return a+b.cals;},0)/cl.length):null;
+  document.getElementById('wk-stats').innerHTML=
+    '<div class="sr"><span class="sl">Sessions completed</span><span class="sv">'+sess+' / 5</span></div>'+
+    '<div class="pbg"><div class="pf" style="width:'+Math.min(100,sess/5*100)+'%"></div></div>'+
+    '<div class="sr"><span class="sl">Avg protein</span><span class="sv">'+(avgP?avgP+'g':'—')+'</span></div>'+
+    (avgP?'<div class="pbg"><div class="pf" style="width:'+Math.min(100,avgP/135*100)+'%;background:var(--grn)"></div></div>':'')+
+    '<div class="sr"><span class="sl">Avg calories</span><span class="sv">'+(avgC?avgC+' kcal':'—')+'</span></div>'+
+    '<div class="sr"><span class="sl">Days logged this week</span><span class="sv">'+wl.length+'</span></div>';
+}
+
+function renderEntries() {
+  var el=document.getElementById('entries');
+  if(!logs.length){el.innerHTML='<div class="empty"><div class="em">📋</div><p>No entries yet.<br>Use the Log tab to record your first day.</p></div>';return;}
+  function star(n){return n?'★'.repeat(n)+'☆'.repeat(5-n):'—';}
+  el.innerHTML=logs.slice(0,30).map(function(l){
+    var d=new Date(l.date), label=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    return '<div class="entry">'+
+      '<button class="delbtn" onclick="deleteEntry('+l.id+')">×</button>'+
+      '<div class="edate">'+label+'</div>'+
+      (l.weight?'<div class="erow"><span class="elbl">Weight</span><span class="eval">'+l.weight+' kg</span></div>':'')+
+      (l.session?'<div class="erow"><span class="elbl">Session</span><span class="eval">'+l.session+'</span></div>':'')+
+      (l.done?'<div class="erow"><span class="elbl">Completed</span><span class="eval">'+l.done+'</span></div>':'')+
+      (l.sleep?'<div class="erow"><span class="elbl">Sleep</span><span class="eval" style="color:#E8A000">'+star(l.sleep)+'</span></div>':'')+
+      (l.energy?'<div class="erow"><span class="elbl">Energy</span><span class="eval" style="color:#E8A000">'+star(l.energy)+'</span></div>':'')+
+      (l.cals?'<div class="erow"><span class="elbl">Calories</span><span class="eval">'+l.cals+' kcal</span></div>':'')+
+      (l.protein?'<div class="erow"><span class="elbl">Protein</span><span class="eval">'+l.protein+'g</span></div>':'')+
+      (l.water?'<div class="erow"><span class="elbl">Water</span><span class="eval">'+l.water+'L</span></div>':'')+
+      (l.phase?'<div class="erow"><span class="elbl">Phase</span><span class="eval">'+l.phase+'</span></div>':'')+
+      (l.notes?'<div style="margin-top:9px;font-size:14px;color:#222;background:var(--bg);padding:10px 12px;border-radius:10px">'+l.notes+'</div>':'')+
+      '</div>';
+  }).join('');
+}
+
+function showToast(msg) {
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('on');
+  setTimeout(function(){t.classList.remove('on');},2200);
+}
+</script>
+
+</body>
+</html>
